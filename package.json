@@ -1,0 +1,16 @@
+{
+  "name": "mystery-solver",
+  "version": "1.0.0",
+  "description": "Solve fictional mysteries with Bayesian networks: mark clues and watch suspect probabilities update.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --open",
+    "build": "vite build",
+    "preview": "vite preview --open",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "vite": "^5.4.10"
+  }
+}
