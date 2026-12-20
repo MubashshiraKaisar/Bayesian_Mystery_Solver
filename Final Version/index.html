@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mystery Solver</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔍</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Hind+Siliguri:wght@400;600;700&family=Spectral:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="brand" data-i18n-html="brand">Mystery Solver <span>/</span> Bangladesh casebook</div>
+    <div class="controls">
+      <label for="caseSel" class="sr" data-i18n="caseLbl">Case</label>
+      <select id="caseSel"></select>
+      <button class="btn" id="editCase" data-i18n="editCase">Edit case</button>
+      <button class="btn" id="clearEv" data-i18n="clearEv">Clear evidence</button>
+      <button class="btn" id="resetCase" data-i18n="resetCase">Reset case</button>
+      <button class="btn" id="langBtn" data-i18n="langBtn">বাংলা</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div>
+      <h1 id="caseTitle"></h1>
+      <p class="brief" id="caseBrief"></p>
+    </div>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+  </header>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2 data-i18n="lineupH">The lineup</h2>
+        <p class="sub" data-i18n="lineupSub">Suspects ranked by model-calculated probability. Select a suspect to see how recorded observations affect the result.</p>
+      </div>
+    </div>
+    <div class="lineup" id="lineup"></div>
+  </section>
+
+  <div class="main">
+    <section>
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="boardH">Evidence board</h2>
+          <p class="sub" data-i18n="boardSub">Record what an investigation actually found and who or what the clue relates to. Association alone does not establish guilt.</p>
+        </div>
+        <button class="btn primary" id="addClue" data-i18n="addClue">Add clue</button>
+      </div>
+      <div class="clues" id="clues"></div>
+    </section>
+
+    <aside>
+      <div class="panel">
+        <h2 id="whyTitle">Why this suspect</h2>
+        <p class="sub" id="whySub"></p>
+        <ul class="list why" id="why"></ul>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="evidenceH">Evidence in the model</h2>
+        <p class="sub" data-i18n="evidenceSub">All currently recorded observations, including uncertain or inconclusive results.</p>
+        <ul class="list evidence-list" id="evidenceList"></ul>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="nextH">Check next</h2>
+        <p class="sub" data-i18n="nextSub">Clues ranked by their expected reduction in uncertainty. A recommendation does not imply any suspect is guilty.</p>
+        <ul class="list next" id="next"></ul>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="trailH">Reasoning trail</h2>
+        <p class="sub" data-i18n="trailSub">A before-and-after view recalculated from each prefix of the current observations.</p>
+        <ul class="list trail" id="trail"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <section class="panel" style="margin-top:12px">
+    <h2 data-i18n="netH">The network</h2>
+    <p class="sub" data-i18n="netSub">The culprit determines what really happened (hidden facts). Each fact reaches you through a source that may be wrong. Red string marks the paths carrying evidence. Click a report to cycle its state.</p>
+    <div class="netbox" id="net"></div>
+  </section>
+
+  <div class="how">
+    <p data-i18n-html="how1"><strong style="color:var(--ink)">Model-based estimates.</strong> Scenario-defined priors and conditional probability tables determine how likely each observation is under each suspect hypothesis. The app recalculates the posterior from the complete set of active observations. Shared-latent dependency groups are marginalized jointly instead of treating related clues as independent.</p>
+    <p data-i18n="how2">These results are estimates from the configured model, not definitive proof. Suspect associations are context only; the recorded observation and model determine its effect.</p>
+  </div>
+</div>
+
+<dialog id="clueDlg"><div class="dlg">
+  <h3 id="clueDlgTitle">Edit clue</h3>
+  <label class="field"><span data-i18n="clueTextLbl">Clue description</span><textarea id="clueText"></textarea></label>
+  <label class="field"><span data-i18n="contextLbl">Relevant context</span><textarea id="clueContext"></textarea></label>
+  <p id="clueModelHint" class="model-missing" data-i18n="newClueModelNote">New clues need scenario-defined likelihoods before they can affect Bayesian results.</p>
+  <div class="dlg-actions">
+    <button class="btn danger" id="clueDel" data-i18n="delClue">Delete clue</button>
+    <div><button class="btn" id="clueCancel" data-i18n="cancel">Cancel</button><button class="btn primary" id="clueSave" data-i18n="saveClue">Save clue</button></div>
+  </div>
+</div></dialog>
+
+<dialog id="susDlg"><div class="dlg">
+  <h3 id="susDlgTitle">Edit suspect</h3>
+  <label class="field"><span data-i18n="nameLbl">Name</span><input type="text" id="susName"></label>
+  <label class="field"><span data-i18n="roleLbl">Role or motive</span><input type="text" id="susRole"></label>
+  <p id="susModelHint" class="model-missing" data-i18n="newSuspectModelNote" hidden>Adding a suspect requires updating this case’s scenario model before results can be calculated.</p>
+  <div class="dlg-actions">
+    <button class="btn danger" id="susDel" data-i18n="delSus">Remove suspect</button>
+    <div><button class="btn" id="susCancel" data-i18n="cancel">Cancel</button><button class="btn primary" id="susSave" data-i18n="saveSus">Save suspect</button></div>
+  </div>
+</div></dialog>
+
+<dialog id="caseDlg"><div class="dlg">
+  <h3 data-i18n="editCase">Edit case</h3>
+  <label class="field"><span data-i18n="caseTitleLbl">Case title</span><input type="text" id="caseTitleIn"></label>
+  <label class="field"><span data-i18n="briefLbl">Brief</span><textarea id="caseBriefIn" style="font-family:var(--serif)"></textarea></label>
+  <div class="dlg-actions"><span></span>
+    <div><button class="btn" id="caseCancel" data-i18n="cancel">Cancel</button><button class="btn primary" id="caseSave" data-i18n="saveCase">Save case</button></div>
+  </div>
+</div></dialog>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
