@@ -83,68 +83,33 @@ Progress is not synchronized across different devices or users.
 
 ## How Bayesian Inference Works
 
-Mystery Solver represents the investigation using a Bayesian model:
+The Mystery Solver uses Bayesian inference to evaluate the available evidence and automatically update the probability of each suspect being guilty.
 
-**Culprit → Hidden Fact → Reported Evidence**
+### 1. Initial Suspect Probabilities (Prior Probability)
 
-Each suspect represents a possible hypothesis about who is responsible.
+At the beginning of an investigation, each suspect is assigned an initial probability based on their predefined weight. These probabilities represent the starting point before any evidence is considered. The system normalizes the weights so that the total probability across all suspects equals 100%.
 
-### Prior Probability
+### 2. Evidence Evaluation (Likelihood)
 
-Every suspect has a predefined prior weight. These weights are normalized to obtain the initial probability distribution.
+When a user records an observation, the system evaluates how likely that observation is under each suspect hypothesis. The calculation considers:
 
-\[
-P(H=s)=\frac{w_s}{\sum_j w_j}
-\]
+- Source Reliability: How trustworthy the evidence source is.
 
-Where:
+- Hidden-Fact Probability: How likely the underlying fact is to be true under a particular suspect hypothesis.
 
-- \(H=s\) represents the hypothesis that suspect \(s\) is responsible.
-- \(w_s\) represents the prior weight assigned to that suspect.
+- The system also accounts for unreliable sources when evaluating evidence.
 
-### Likelihood Calculation
+- A Match and a No Match provide informative evidence, while Unknown, Uncertain, and Inconclusive observations are treated as neutral.
 
-Each clue has a hidden-fact probability for every suspect and a source reliability value.
+### 3. Automatic Probability Updates (Posterior Probability)
 
-The probability of observing a Match is calculated as:
+After an informative observation is recorded, the Bayesian engine combines the initial suspect probabilities with the likelihood of the observed evidence. It then automatically recalculates and normalizes the probabilities of all suspects. As more evidence is recorded, the suspect rankings can change based on the accumulated observations.
 
-\[
-P(Match\mid H=s)=rp+(1-r)(1-p)
-\]
+### 4. Next-Clue Recommendation (Information Gain)
 
-Where:
+The system uses Information Gain to determine which available clue could be the most useful to investigate next. It estimates how much uncertainty about the suspects is expected to decrease after considering the possible outcomes of a clue. A clue with higher expected Information Gain is generally more useful because it is expected to provide more insight into the investigation.
 
-- \(r\) = reliability of the evidence source.
-- \(p\) = probability of the underlying hidden fact for the suspect.
-
-The No Match likelihood is the complement of the Match likelihood.
-
-### Posterior Probability
-
-When informative evidence is recorded, the application updates the probability of each suspect using Bayes' theorem.
-
-For independent clues:
-
-\[
-P(H=s\mid E)\propto P(H=s)\prod_i P(E_i\mid H=s)
-\]
-
-The resulting probabilities are normalized so that their total equals 1.
-
-The engine performs calculations in the log domain and uses log-sum-exp normalization to reduce numerical underflow.
-
-### Entropy and Information Gain
-
-The engine also calculates entropy to measure uncertainty across the current suspect probability distribution.
-
-Expected Information Gain estimates how much uncertainty is expected to decrease if a particular clue is investigated.
-
-\[
-IG=H(\text{current})-\sum_o P(o)H(\text{after }o)
-\]
-
-This value is used to recommend which clue may be most useful to investigate next.
-
+*The application recommends the available clue with the highest expected Information Gain.*
 ---
 
 ## Technology Stack
@@ -218,7 +183,7 @@ http://localhost:5173
 ## Project Structure
 
 ```text
-mystery-solver-Final-Version/
+Final Version/
 │
 ├── .vscode/
 │   ├── extensions.json
@@ -330,15 +295,10 @@ Potential improvements include:
 
 ### Project Team
 
-- Noshin Nawar
-- Mubashshira Kaisar
-- Shangida Islam Lamiya
-- Afsanul Haque
-- Mohua Binte Hossain
-- Md Shihabul Alam Shihab
-- Md. Thaminuzzaman
-
-*Note: Include only the actual project team members in the final repository. The presentation and project report should use the same finalized team list.*
+- Mubashshira Kaisar, ID: 2221070042
+- Shangida Islam Lamiya, ID: 2121940642
+- Afsanul Haque, ID: 2132329642
+- Mohua Binte Hossain, ID: 2211168042
 
 ---
 
